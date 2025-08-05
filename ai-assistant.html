@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant | Paripakvata</title>
+    
+    <!-- Google Fonts - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="ai-assistant.css">
+    
+    <style>
+        /* Typing indicator animation */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: var(--light);
+            border-radius: 20px;
+            align-self: flex-start;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+        
+        .typing-indicator.active {
+            display: flex;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-seedling logo-icon"></i>
+            Paripakvata
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="tracker.html">Pregnancy Tracker</a>
+            <a href="reports.html">Health Reports</a>
+            <a href="community.html">Community</a>
+            <a href="nutrition.html">Nutrition</a>
+            <a href="login.html" class="btn">Sign In</a>
+        </div>
+    </nav>
+    
+    <div class="ai-assistant-container">
+        <div class="ai-header">
+            <h1>Paripakvata AI Assistant</h1>
+            <p>Get instant, personalized answers to all your pregnancy questions from our specialized AI assistant, available 24/7.</p>
+        </div>
+        
+        <div class="ai-chat-container">
+            <div class="ai-chat-header">
+                <div class="ai-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="ai-info">
+                    <h2>Blossom AI</h2>
+                    <p>Pregnancy Specialist • Online</p>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai-message">
+                    Hello! I'm Blossom, your pregnancy AI assistant. How can I help you today? You can ask me anything about pregnancy, nutrition, symptoms, or baby care.
+                </div>
+                
+                <div class="message ai-message">
+                    Here are some things I can help with:
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                        <li>Explain your test results</li>
+                        <li>Suggest pregnancy-safe exercises</li>
+                        <li>Provide week-by-week updates</li>
+                        <li>Answer nutrition questions</li>
+                        <li>Help identify concerning symptoms</li>
+                    </ul>
+                </div>
+                
+                <div class="message ai-message">
+                    You can also upload or scan medical reports and documents, and I'll help analyze them for you.
+                </div>
+            </div>
+            
+            <!-- Typing indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+            
+            <div class="document-scanner">
+                <div class="scanner-options">
+                    <button class="scanner-btn" id="openCameraBtn">
+                        <i class="fas fa-camera"></i> Scan Document
+                    </button>
+                    <button class="scanner-btn" id="uploadFileBtn">
+                        <i class="fas fa-file-upload"></i> Upload Document
+                    </button>
+                </div>
+                
+                <div class="scanner-preview" id="scannerPreview">
+                    <video class="scanner-video" id="scannerVideo" playsinline></video>
+                    <canvas class="scanner-canvas" id="scannerCanvas"></canvas>
+                    <img class="scanner-image" id="scannerImage" alt="Scanned document">
+                    
+                    <div class="scanner-controls" id="scannerControls">
+                        <button class="capture-btn" id="captureBtn">
+                            <i class="fas fa-camera"></i> Capture
+                        </button>
+                        <button class="cancel-btn" id="cancelScanBtn">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                    
+                    <input type="file" id="documentUpload" class="document-upload" accept="image/*,.pdf">
+                    
+                    <div class="document-info" id="documentInfo">
+                        Upload or scan your medical reports, prescriptions, or test results for analysis
+                    </div>
+                </div>
+                
+                <button class="analyze-btn" id="analyzeBtn">
+                    <i class="fas fa-search"></i> Analyze Document
+                </button>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="loading-spinner"></div>
+                    <span>Analyzing document...</span>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Ask me anything about pregnancy..." autocomplete="off">
+                <button class="send-btn" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="quick-questions">
+            <h3>Quick Questions</h3>
+            <div class="question-buttons" id="questionButtons">
+                <button class="question-btn" data-question="Is this symptom normal?">Is this symptom normal?</button>
+                <button class="question-btn" data-question="What foods should I avoid during pregnancy?">What foods should I avoid?</button>
+                <button class="question-btn" data-question="What are safe exercises for 2nd trimester?">Safe exercises for 2nd trimester</button>
+                <button class="question-btn" data-question="When should I call my doctor about pregnancy concerns?">When should I call my doctor?</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-logo">
+            <i class="fas fa-seedling"></i>
+            <h2>Paripakvata</h2>
+        </div>
+        
+        <p>Your trusted companion through every stage of pregnancy</p>
+        
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="contact.html">Contact</a>
+            <a href="faq.html">FAQ</a>
+        </div>
+        
+        <div class="social-icons">
+            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-pinterest-p"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+        </div>
+        
+        <p class="copyright">&copy; 2023 Paripakvata. All rights reserved.</p>
+    </footer>
+    
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const questionButtons = document.querySelectorAll('.question-btn');
+        
+        // Document Scanner Elements
+        const openCameraBtn = document.getElementById('openCameraBtn');
+        const uploadFileBtn = document.getElementById('uploadFileBtn');
+        const scannerPreview = document.getElementById('scannerPreview');
+        const scannerVideo = document.getElementById('scannerVideo');
+        const scannerCanvas = document.getElementById('scannerCanvas');
+        const scannerImage = document.getElementById('scannerImage');
+        const scannerControls = document.getElementById('scannerControls');
+        const captureBtn = document.getElementById('captureBtn');
+        const cancelScanBtn = document.getElementById('cancelScanBtn');
+        const documentUpload = document.getElementById('documentUpload');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const documentInfo = document.getElementById('documentInfo');
+        
+        // Conversation state
+        let conversationHistory = [
+            { role: 'ai', content: "Hello! I'm Blossom, your pregnancy AI assistant. How can I help you today? You can ask me anything about pregnancy, nutrition, symptoms, or baby care." },
+            { role: 'ai', content: "Here are some things I can help with:\n- Explain your test results\n- Suggest pregnancy-safe exercises\n- Provide week-by-week updates\n- Answer nutrition questions\n- Help identify concerning symptoms" },
+            { role: 'ai', content: "You can also upload or scan medical reports and documents, and I'll help analyze them for you." }
+        ];
+        
+        let stream = null;
+        let currentDocument = null;
+        
+        // Add message to chat
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            // Handle line breaks and lists in the message
+            if (text.includes('\n') || text.includes('- ') || text.includes('* ')) {
+                const formattedText = text
+                    .replace(/\n/g, '<br>')
+                    .replace(/- (.*?)(<br>|$)/g, '<li>$1</li>')
+                    .replace(/\* (.*?)(<br>|$)/g, '<li>$1</li>');
+                
+                if (text.includes('- ') || text.includes('* ')) {
+                    messageDiv.innerHTML = `<ul style="margin-top: 0.5rem; padding-left: 1.5rem;">${formattedText}</ul>`;
+                } else {
+                    messageDiv.innerHTML = formattedText;
+                }
+            } else {
+                messageDiv.textContent = text;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Add to conversation history
+            conversationHistory.push({
+                role: isUser ? 'user' : 'ai',
+                content: text
+            });
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        // Get AI response based on user message and conversation history
+        function getAIResponse(userMessage) {
+            // In a real implementation, this would call an API
+            // For this demo, we'll use a sophisticated simulated response system
+            
+            // Check for specific keywords in the user's message
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // Pregnancy symptoms
+            if (lowerMessage.includes('symptom') || lowerMessage.includes('feel') || lowerMessage.includes('pain')) {
+                if (lowerMessage.includes('headache')) {
+                    return "Headaches are common during pregnancy due to hormonal changes. Mild headaches can often be relieved with rest, hydration, and a cool compress. However, if you experience severe headaches with vision changes or swelling, contact your healthcare provider immediately as this could indicate preeclampsia.";
+                } else if (lowerMessage.includes('nausea') || lowerMessage.includes('morning sickness')) {
+                    return "Nausea and vomiting, often called morning sickness (though it can happen any time), are very common in early pregnancy. Try eating small, frequent meals and avoiding strong smells. Ginger and vitamin B6 may help. If you're unable to keep fluids down or losing weight, contact your doctor as this could be hyperemesis gravidarum.";
+                } else if (lowerMessage.includes('back pain')) {
+                    return "Back pain is very common during pregnancy as your body adjusts to your growing baby. Try these tips:\n- Practice good posture\n- Wear low-heeled shoes with good arch support\n- Sleep on your side with a pillow between your knees\n- Apply heat or cold to the painful area\n- Consider prenatal yoga or massage\nIf the pain is severe or accompanied by other symptoms, contact your provider.";
+                } else {
+                    return "Pregnancy brings many physical changes. While most symptoms are normal, some require medical attention. Could you describe your symptoms in more detail? For example:\n- When did they start?\n- How severe are they?\n- Are there any other symptoms occurring at the same time?\nThis will help me give you more specific advice.";
+                }
+            }
+            
+            // Nutrition questions
+            else if (lowerMessage.includes('food') || lowerMessage.includes('eat') || lowerMessage.includes('diet')) {
+                if (lowerMessage.includes('avoid')) {
+                    return "During pregnancy, it's important to avoid:\n- Raw or undercooked meat, poultry, seafood and eggs\n- Unpasteurized dairy products and juices\n- High-mercury fish (shark, swordfish, king mackerel, tilefish)\n- Raw sprouts\n- Excess caffeine (limit to 200mg/day)\n- Alcohol\n- Unwashed fruits and vegetables\nAlways wash produce thoroughly and cook meats to safe temperatures.";
+                } else if (lowerMessage.includes('recommend') || lowerMessage.includes('should eat')) {
+                    return "A healthy pregnancy diet includes:\n- Fruits and vegetables (aim for variety and color)\n- Whole grains (brown rice, whole wheat bread, oatmeal)\n- Lean proteins (chicken, fish, beans, lentils)\n- Dairy or calcium-rich alternatives\n- Healthy fats (avocados, nuts, olive oil)\nAlso important:\n- Prenatal vitamins with folic acid\n- Staying hydrated\n- Small, frequent meals if experiencing nausea";
+                } else {
+                    return "Nutrition is crucial during pregnancy for both you and your baby's health. The key is balanced meals with variety. Do you have specific questions about certain foods or nutrients? For example, you might ask about iron-rich foods, vegetarian pregnancy diets, or managing food aversions.";
+                }
+            }
+            
+            // Exercise questions
+            else if (lowerMessage.includes('exercise') || lowerMessage.includes('workout') || lowerMessage.includes('activity')) {
+                return "Most exercises are safe during pregnancy if you were active before, but some modifications may be needed. Recommended activities:\n- Walking (great low-impact option)\n- Swimming/water aerobics (easy on joints)\n- Prenatal yoga (helps with flexibility and relaxation)\n- Stationary cycling (lower fall risk)\n- Modified strength training (avoid heavy weights)\n\nAvoid:\n- Contact sports\n- Activities with high fall risk\n- Lying flat on your back after first trimester\n- Scuba diving\n- Exercising in extreme heat\nAlways listen to your body and stay hydrated. Stop if you feel dizzy, short of breath, or have pain.";
+            }
+            
+            // Test results/document questions
+            else if (lowerMessage.includes('test') || lowerMessage.includes('result') || lowerMessage.includes('report')) {
+                return "I can help explain common pregnancy test results like:\n- Blood tests (CBC, glucose screening)\n- Urine tests\n- Ultrasound findings\n- Genetic screening results\nFor specific results, you can upload or scan your documents and I'll do my best to explain them in simple terms. Remember, I can provide general information but your healthcare provider gives the final interpretation based on your full medical history.";
+            }
+            
+            // Week-by-week questions
+            else if (lowerMessage.includes('week') || lowerMessage.includes('trimester') || lowerMessage.includes('month')) {
+                if (lowerMessage.includes('first trimester') || lowerMessage.includes('1st trimester') || lowerMessage.match(/week [1-12]/)) {
+                    return "First trimester (weeks 1-12):\n- Baby's major organs begin forming\n- You may experience fatigue, nausea, breast tenderness\n- Important to start prenatal vitamins with folic acid\n- First prenatal visit typically around week 8\n- Avoid alcohol, smoking, and harmful substances\n- Morning sickness often peaks around week 9";
+                } else if (lowerMessage.includes('second trimester') || lowerMessage.includes('2nd trimester') || lowerMessage.match(/week (1[3-9]|2[0-7])/)) {
+                    return "Second trimester (weeks 13-27):\n- Often called the 'honeymoon phase' of pregnancy\n- Nausea usually improves\n- Baby's movements may be felt (quickening)\n- Anatomy scan typically around week 20\n- Energy levels often improve\n- Belly becomes more noticeable\n- Back pain may begin as belly grows";
+                } else if (lowerMessage.includes('third trimester') || lowerMessage.includes('3rd trimester') || lowerMessage.match(/week (2[8-9]|3[0-9]|40)/)) {
+                    return "Third trimester (weeks 28-40+):\n- Baby grows rapidly and gains weight\n- You may feel more tired and uncomfortable\n- Frequent urination returns as baby presses on bladder\n- Braxton Hicks contractions may occur\n- Baby typically moves into head-down position\n- Weekly appointments after week 36\n- Watch for signs of labor as due date approaches";
+                } else {
+                    return "Pregnancy is typically divided into three trimesters, each about 13-14 weeks long. Each stage has different developments for your baby and changes for your body. Would you like information about a specific week or trimester?";
+                }
+            }
+            
+            // Labor/birth questions
+            else if (lowerMessage.includes('labor') || lowerMessage.includes('deliver') || lowerMessage.includes('birth')) {
+                return "Signs of labor may include:\n- Regular contractions that get stronger and closer together\n- Water breaking (can be a gush or slow leak)\n- Low back pain or cramping\n- Bloody show (mucus plug with some blood)\n\nWhen to go to the hospital/birth center:\n- Contractions 5 minutes apart for at least an hour\n- Water breaks (especially if fluid isn't clear)\n- Decreased fetal movement\n- Severe pain or bleeding\n\nFor first-time moms, labor often lasts 12-18 hours. Subsequent labors are usually shorter.";
+            }
+            
+            // General pregnancy questions
+            else if (lowerMessage.includes('pregnant') || lowerMessage.includes('pregnancy') || lowerMessage.includes('baby')) {
+                return "Pregnancy is an amazing journey that typically lasts about 40 weeks. Here are some key points:\n- First prenatal visit should be in first trimester\n- Regular checkups become more frequent as pregnancy progresses\n- Average weight gain is 25-35 lbs for normal BMI\n- Most babies are born within 2 weeks before or after due date\n- About 1 in 10 babies are born prematurely (before 37 weeks)\nDo you have more specific questions about your pregnancy?";
+            }
+            
+            // If no specific category matches
+            else {
+                const genericResponses = [
+                    "I'd be happy to help with that. Could you provide a few more details about your question?",
+                    "That's an important question during pregnancy. Here's what I can tell you...",
+                    "Many expecting parents wonder about that. The general recommendation is...",
+                    "Pregnancy brings many questions. Let me share some information that might help...",
+                    "I understand you're asking about this. While every pregnancy is different, here's some general guidance..."
+                ];
+                return genericResponses[Math.floor(Math.random() * genericResponses.length)];
+            }
+        }
+        
+        // Handle user sending a message
+        function handleUserMessage() {
+            const message = userInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                userInput.value = '';
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Simulate AI thinking (in a real app, this would be an API call)
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = getAIResponse(message);
+                    addMessage(response, false);
+                }, 1500 + Math.random() * 2000); // Random delay between 1.5-3.5 seconds
+            }
+        }
+        
+        // Event listeners
+        sendBtn.addEventListener('click', handleUserMessage);
+        
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleUserMessage();
+            }
+        });
+        
+        // Quick question buttons
+        questionButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                userInput.value = question;
+                handleUserMessage();
+            });
+        });
+        
+        // Document Scanner Functionality
+        openCameraBtn.addEventListener('click', async () => {
+            try {
+                scannerPreview.classList.add('active');
+                scannerVideo.classList.add('active');
+                scannerControls.classList.add('active');
+                documentInfo.textContent = 'Position your document in the frame';
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+                
+                scannerVideo.srcObject = stream;
+                scannerVideo.play();
+                
+                analyzeBtn.style.display = 'none';
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                addMessage("Couldn't access your camera. Please check permissions and try again.", false);
+            }
+        });
+        
+        // Capture image from camera
+        captureBtn.addEventListener('click', () => {
+            const context = scannerCanvas.getContext('2d');
+            scannerCanvas.width = scannerVideo.videoWidth;
+            scannerCanvas.height = scannerVideo.videoHeight;
+            context.drawImage(scannerVideo, 0, 0, scannerCanvas.width, scannerCanvas.height);
+            
+            // Convert canvas to image
+            currentDocument = scannerCanvas.toDataURL('image/jpeg');
+            scannerImage.src = currentDocument;
+            
+            // Switch to image view
+            scannerVideo.classList.remove('active');
+            scannerImage.classList.add('active');
+            scannerControls.classList.remove('active');
+            documentInfo.textContent = 'Document captured. Click "Analyze Document" to proceed.';
+            
+            // Stop camera stream
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            // Show analyze button
+            analyzeBtn.classList.add('active');
+        });
+        
+        // Cancel scanning
+        cancelScanBtn.addEventListener('click', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            scannerPreview.classList.remove('active');
+            scannerVideo.classList.remove('active');
+            scannerImage.classList.remove('active');
+            scannerControls.classList.remove('active');
+            analyzeBtn.classList.remove('active');
+        });
+        
+        // Upload document from file
+        uploadFileBtn.addEventListener('click', () => {
+            documentUpload.click();
+        });
+        
+        documentUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Check if file is PDF or image
+            if (file.type === 'application/pdf') {
+                addMessage("PDF analysis requires additional processing. For now, I can better analyze image files of your documents.", false);
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                currentDocument = event.target.result;
+                scannerImage.src = currentDocument;
+                
+                scannerPreview.classList.add('active');
+                scannerImage.classList.add('active');
+                scannerControls.classList.remove('active');
+                documentInfo.textContent = 'Document uploaded. Click "Analyze Document" to proceed.';
+                
+                analyzeBtn.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Analyze document
+        analyzeBtn.addEventListener('click', () => {
+            if (!currentDocument) return;
+            
+            // Show loading indicator
+            loadingIndicator.classList.add('active');
+            analyzeBtn.classList.remove('active');
+            
+            // Simulate document analysis (in a real app, this would send to an API)
+            setTimeout(() => {
+                loadingIndicator.classList.remove('active');
+                
+                // Simulate different responses based on "analyzed" content
+                let response;
+                const randomNum = Math.random();
+                
+                if (randomNum < 0.2) {
+                    response = "I've analyzed your ultrasound report. The measurements indicate your baby is developing normally for this stage of pregnancy. The fetal heart rate is within normal range (140-160 bpm), and all anatomical structures appear appropriately developed. Would you like me to explain any specific measurements in more detail?";
+                } else if (randomNum < 0.4) {
+                    response = "This appears to be a blood test report. Key findings:\n- Hemoglobin: 12.5 g/dL (normal range for pregnancy)\n- Glucose: 95 mg/dL (fasting, within normal range)\n- Platelets: 225,000/μL (normal)\nYour iron levels appear adequate, but I notice your vitamin D is slightly low at 25 ng/mL (optimal is 30-50 ng/mL during pregnancy). You might discuss supplementation with your provider.";
+                } else if (randomNum < 0.6) {
+                    response = "Based on this lab report, your glucose levels from the 1-hour screening test are 145 mg/dL. This is slightly elevated (normal is typically under 140 mg/dL). Your provider will likely recommend a 3-hour glucose tolerance test to check for gestational diabetes. In the meantime, you might:\n- Eat balanced meals with protein, fiber, and healthy fats\n- Limit simple carbohydrates and sugary foods\n- Take short walks after meals\n- Stay hydrated";
+                } else if (randomNum < 0.8) {
+                    response = "I've reviewed your prescription. This medication (name obscured for privacy) is Category B for pregnancy, meaning animal studies haven't shown risk but human studies are limited. It's commonly prescribed for your condition during pregnancy. The dosage appears appropriate. As always, follow your provider's instructions and report any side effects.";
+                } else {
+                    response = "This document shows your prenatal visit summary. Your blood pressure (110/70 mmHg) and weight gain (15 lbs at 24 weeks) are within expected ranges. Your provider notes everything is progressing normally. Your next appointment is scheduled for 28 weeks, when you'll have your glucose screening test. Do you have questions about any part of this summary?";
+                }
+                
+                addMessage(response, false);
+                
+                // Reset scanner
+                scannerPreview.classList.remove('active');
+                scannerImage.classList.remove('active');
+                currentDocument = null;
+                documentUpload.value = '';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
